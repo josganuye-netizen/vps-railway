@@ -330,7 +330,13 @@ class Handler(BaseHTTPRequestHandler):
                 host = tcp_res["tcpProxyCreate"]["domain"]
                 port = tcp_res["tcpProxyCreate"]["proxyPort"]
 
-                gql(tok, "mutation($serviceId: String!, $environmentId: String!) { serviceInstanceRedeploy(serviceId: $serviceId, environmentId: $environmentId) }", {"serviceId": svc_id, "environmentId": env_id})
+                try:
+                    gql(tok, "mutation($serviceId: String!, $environmentId: String!) { serviceInstanceDeploy(serviceId: $serviceId, environmentId: $environmentId) }", {"serviceId": svc_id, "environmentId": env_id})
+                except Exception:
+                    try:
+                        gql(tok, "mutation($serviceId: String!, $environmentId: String!) { serviceInstanceRedeploy(serviceId: $serviceId, environmentId: $environmentId) }", {"serviceId": svc_id, "environmentId": env_id})
+                    except Exception:
+                        pass
 
                 self.send_json({"ok": True, "host": host, "port": port, "password": root_pass})
 
